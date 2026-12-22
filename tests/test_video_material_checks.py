@@ -408,9 +408,19 @@ def test_missing_key_is_a_request_error(media, workspace):
 
 
 def test_key_outside_the_allowed_roots_is_refused(media, workspace):
+    fill = workspace / "fill.mov"  # inside the root, so the refusal can only be the key's
+    shutil.copy(media["kf_fill"], fill)
+
+    def doc(key):
+        return _doc(fill, key_fill={"key_file": str(key)})
+
     with pytest.raises(QCError) as exc:
-        run(_kf_doc(media, "kf_fill", "kf_key"), workspace, allowed_roots=[str(workspace)])
+        run(doc(media["kf_key"]), workspace, allowed_roots=[str(workspace)])
     assert exc.value.code == "PATH_NOT_ALLOWED"
+    inside = workspace / "key.mov"
+    shutil.copy(media["kf_key"], inside)
+    resp = run(doc(inside), workspace, allowed_roots=[str(workspace)])
+    assert checks_by_id(resp)["video.key_fill_match"]["status"] == "PASS"
 
 
 def test_identity_follows_the_key_content_not_its_path(media, workspace):

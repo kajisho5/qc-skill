@@ -334,7 +334,7 @@ def _cut_frames(
             return None, None, got["reason"]
         if len(got["raw"]) < size:
             return None, None, f"frame {frame} of the delivered video is shorter than {width}x{height}"
-        return round(_mean_abs_difference(got["raw"][:size], reference), 3), got["time"], None
+        return _mean_abs_difference(got["raw"][:size], reference), got["time"], None
 
     cuts: List[Dict[str, Any]] = []
     for t in cut_at:
@@ -354,7 +354,12 @@ def _cut_frames(
             continue
         before = difference(frame - 1)[0] if frame > 0 else None
         after = difference(frame + 1)[0]
-        entry.update(measured=True, frame_time=at, difference=value, difference_before=before, difference_after=after)
+        # ``difference`` is compared with the limit, so it stays exact; the neighbours are only evidence
+        entry.update(
+            measured=True, frame_time=at, difference=value,
+            difference_before=None if before is None else round(before, 3),
+            difference_after=None if after is None else round(after, 3),
+        )
         cuts.append(entry)
     return {"stinger_frame": stinger_frame, "cuts": cuts}
 
