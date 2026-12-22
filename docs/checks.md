@@ -242,7 +242,7 @@ stinger placed off the cut shows the clips through it.
 
 Every finding carries the cut time in seconds (`timestamp`) and the
 measured values; a violation's `description` reads like `2.000s frame 60
-differs from the stinger's frame at its cut point by 40.333 ...`.
+differs from the stinger's frame at its cut point by 40.3333 ...`.
 
 Why not `video.cuts_match_expected`: a cut under a stinger is hidden by
 design, and scdet reports the graphic's own steps instead. On the test

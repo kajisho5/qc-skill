@@ -997,7 +997,7 @@ def _evaluate_stinger_cut_frames(checks: List[QCCheck], findings: List[QCFinding
                 **c, "time_sec": c["cut_at"],
                 "description": (
                     f"{_at(c['cut_at'])} frame {c['frame']} differs from the stinger's frame at its cut point by "
-                    f"{c['difference']} (mean |RGB|, 0-255), more than {limit}"
+                    f"{c['difference']:.6g} (mean |RGB|, 0-255), more than {limit}"
                 ),
             })
     evidence = {

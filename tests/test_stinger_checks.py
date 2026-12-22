@@ -283,6 +283,16 @@ def test_cut_frame_difference_exactly_at_the_limit_passes(media, workspace):
     assert checks_by_id(resp)["video.stinger_cut_frame_matches"]["status"] == "FAIL"
 
 
+def test_a_difference_below_the_third_decimal_still_fails_a_limit_of_zero(media, workspace, monkeypatch):
+    from qc_skill.measurements import stinger
+
+    monkeypatch.setattr(stinger, "_mean_abs_difference", lambda a, b: 1 / (320 * 240 * 3))  # one sample, one level off
+    resp = run(_edit_doc(media, "stinger_edit", limit=0), workspace)
+    check = checks_by_id(resp)["video.stinger_cut_frame_matches"]
+    assert check["status"] == "FAIL"
+    assert "by 4.34028e-06 (mean |RGB|, 0-255), more than 0" in check["evidence"]["violations"][0]["description"]
+
+
 def test_high_bit_depth_stinger_compares_the_same(media, workspace):
     resp = run(_edit_doc(media, "stinger_edit", stinger="stinger_prores"), workspace)
     assert checks_by_id(resp)["video.stinger_cut_frame_matches"]["status"] == "PASS"
